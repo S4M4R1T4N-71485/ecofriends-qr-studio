@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Bagha",
+    "url": "https://bracu-ecofriends.vercel.app/animals/Bagha",
+    "copies": 1,
+    "notes": "Cat · also known as The Celebrity Catto"
+  },
+  {
+    "name": "Belle",
+    "url": "https://bracu-ecofriends.vercel.app/animals/Belle",
+    "copies": 1,
+    "notes": "Cat · also known as Cat Mom"
+  },
+  {
+    "name": "Bhombol",
+    "url": "https://bracu-ecofriends.vercel.app/animals/Bhombol",
+    "copies": 1,
+    "notes": "Cat · also known as Murubbi"
+  },
+  {
+    "name": "Macho Man",
+    "url": "https://bracu-ecofriends.vercel.app/animals/Macho%20Man",
+    "copies": 1,
+    "notes": "Cat (Note: site currently returns 404 due to space in slug)"
+  },
+  {
+    "name": "Oranjee Boi",
+    "url": "https://bracu-ecofriends.vercel.app/animals/Raz",
+    "copies": 1,
+    "notes": "Cat · also known as Raz (referred to as Oranjee)"
+  }
+]
