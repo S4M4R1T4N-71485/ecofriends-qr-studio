@@ -12,10 +12,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -24,8 +24,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt opencv-python pymupdf pyinstaller
 
-      - name: Run QR, PDF & GUI verification suites
+      - name: Generate QR codes & run verification suites
         run: |
+          python -m src.cli batch --input "data\cats.json" --png-dir "output\pngs" --out-pdf "output\pdfs\ecofriends_cats_a4.pdf"
           python tests/verify_qr.py
           python tests/verify_gui.py
 
@@ -47,7 +48,7 @@ jobs:
           Get-FileHash "EcoFriends-QR-Studio-Windows-portable.zip" -Algorithm SHA256 | Format-List
 
       - name: Upload Windows CI artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: EcoFriends-QR-Studio-Windows-portable
           path: EcoFriends-QR-Studio-Windows-portable.zip
@@ -56,16 +57,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run Android unit tests & assemble APK
         working-directory: android-app
@@ -74,7 +75,7 @@ jobs:
           ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - name: Upload Android CI artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: EcoFriends-QR-Studio-Android-debug
           path: android-app/app/build/outputs/apk/debug/app-debug.apk

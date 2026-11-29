@@ -16,11 +16,14 @@ from src.gui import QRGeneratorApp
 
 
 def verify_backup_and_icon() -> None:
-    bak_gui = PROJECT_ROOT / "backups" / "v1_initial" / "src" / "gui.py"
-    restore_bat = PROJECT_ROOT / "backups" / "restore_v1.bat"
-    assert bak_gui.is_file(), f"Missing backup file: {bak_gui}"
-    assert restore_bat.is_file(), f"Missing restore script: {restore_bat}"
-    print("  [PASS] v1_initial backup & restore_v1.bat exist")
+    if (PROJECT_ROOT / "backups").is_dir():
+        bak_gui = PROJECT_ROOT / "backups" / "v1_initial" / "src" / "gui.py"
+        restore_bat = PROJECT_ROOT / "backups" / "restore_v1.bat"
+        assert bak_gui.is_file(), f"Missing backup file: {bak_gui}"
+        assert restore_bat.is_file(), f"Missing restore script: {restore_bat}"
+        print("  [PASS] v1_initial backup & restore_v1.bat exist")
+    else:
+        print("  [SKIP] backups/ not present on fresh clone/CI")
 
     assert APP_ICON_PATH.is_file(), f"Missing app icon: {APP_ICON_PATH}"
     with Image.open(APP_ICON_PATH) as im:

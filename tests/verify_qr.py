@@ -28,9 +28,7 @@ from src.qr_engine import (
     save_badge_png,
 )
 
-SCRATCH_PREVIEW = Path(
-    r"C:\Users\S4M4R1T4N\.gemini\antigravity\brain\6131bf32-9771-453b-aff7-121266a2add6\scratch\pdf_preview_p1.png"
-)
+SCRATCH_PREVIEW = Path(tempfile.gettempdir()) / "ecofriends_pdf_preview_p1.png"
 
 
 def decode_qr_image(pil_rgb: Image.Image) -> str:
@@ -195,7 +193,30 @@ def verify_url_normalization_and_byte_mode(cats: list[dict]) -> None:
     print("  [PASS] URL normalization & pure UTF-8 8-bit Byte-mode encoding verified")
 
 
+def ensure_generated_outputs() -> None:
+    sample_png = PNG_OUTPUT_DIR / "Bagha.png"
+    sample_pdf = PDF_OUTPUT_DIR / "ecofriends_cats_a4.pdf"
+    if not sample_png.is_file() or not sample_pdf.is_file():
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "src.cli",
+                "batch",
+                "--input",
+                str(DEFAULT_CATS_DATA),
+                "--png-dir",
+                str(PNG_OUTPUT_DIR),
+                "--out-pdf",
+                str(sample_pdf),
+            ],
+            cwd=str(PROJECT_ROOT),
+            check=True,
+        )
+
+
 def main() -> None:
+    ensure_generated_outputs()
     cats = json.loads(DEFAULT_CATS_DATA.read_text(encoding="utf-8"))
     print("0) Verifying strict URL normalization & pure UTF-8 Byte mode...")
     verify_url_normalization_and_byte_mode(cats)
