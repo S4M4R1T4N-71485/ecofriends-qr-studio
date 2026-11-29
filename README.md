@@ -2,15 +2,21 @@
 
 Generate circular 3.5 cm (35 mm) QR code collar/profile tags with optional center logos (EcoFriends logo by default), bottom name labels, individual 600 DPI PNGs, and print-ready A4 PDF sheets.
 
-Available as a **Windows Desktop App** (`.exe`, Python GUI, and headless CLI) and a **Native Android App** (`.apk`, Kotlin + Jetpack Compose).
+Available as a **Windows Desktop App** (portable `.exe`, Python GUI, and headless CLI) and a **Native Android App** (signed `.apk`, Kotlin + Jetpack Compose).
 
 ---
 
 ## Pre-Built Releases
 
-Download the ready-to-run binaries from **GitHub Releases** (no Python or Android Studio required):
-- **Windows**: `EcoFriends-QR-Studio-Windows.exe` — double-click to launch; exports save into `output/` next to the `.exe`.
-- **Android**: `EcoFriends-QR-Studio-Android.apk` (Android 8.0+) — install on phone; exports save to `Downloads/EcoFriendsQR/` and `Pictures/EcoFriendsQR/` with one-tap Share.
+Download ready-to-run builds from **GitHub Releases** (no Python or Android Studio required):
+- **Windows (`windows-v1.0.1`)**: `EcoFriends-QR-Studio-Windows-v1.0.1-portable.zip` — extract and run `EcoFriends-QR-Studio.exe` (`--onedir --noupx` with embedded version metadata; exports save into `output/` next to the `.exe`).
+- **Android (`android-v1.0.1`)**: `EcoFriends-QR-Studio-Android-v1.0.1.apk` (Android 8.0+) — signed, R8-minified release build; exports save to `Downloads/EcoFriendsQR/` and `Pictures/EcoFriendsQR/` with one-tap Share.
+
+### Verify Download Integrity
+Check SHA-256 against `SHA256SUMS.txt` attached to each release (see [SECURITY.md](SECURITY.md) for details):
+```powershell
+Get-FileHash .\EcoFriends-QR-Studio-Windows-v1.0.1-portable.zip -Algorithm SHA256
+```
 
 ---
 
@@ -18,15 +24,18 @@ Download the ready-to-run binaries from **GitHub Releases** (no Python or Androi
 
 ```text
 EcoFriends QR Generator/
-├── app_entry.py          # Standalone entrypoint for Windows .exe packaging
-├── launch_gui.bat        # Launch Windows Python GUI
-├── run_cli.bat           # Headless CLI wrapper
-├── requirements.txt      # Python dependencies
-├── assets/               # EcoFriends logo (.png, .svg, .ico)
-├── data/cats.json        # Pre-loaded EcoFriends campus cats catalog
-├── src/                  # Windows Python app (GUI, CLI, QR & PDF engines, scraper)
-├── tests/                # Automated Windows QR, PDF & GUI verification suites
-└── android-app/          # Native Kotlin + Jetpack Compose Android fork
+├── .github/workflows/ci.yml  # GitHub Actions CI for Windows & Android builds
+├── SECURITY.md               # SHA-256 verification, permissions & AV false-positive info
+├── app_entry.py              # Standalone entrypoint for Windows packaging
+├── build_scripts/            # PyInstaller Windows PE version metadata
+├── launch_gui.bat            # Launch Windows Python GUI
+├── run_cli.bat               # Headless CLI wrapper
+├── requirements.txt          # Python dependencies
+├── assets/                   # EcoFriends logo (.png, .svg, .ico)
+├── data/cats.json            # Pre-loaded EcoFriends campus cats catalog
+├── src/                      # Windows Python app (GUI, CLI, QR & PDF engines, scraper)
+├── tests/                    # Automated Windows QR, PDF & GUI verification suites
+└── android-app/              # Native Kotlin + Jetpack Compose Android fork
 ```
 
 ---
@@ -55,10 +64,10 @@ python -m src.cli single --url "https://bracu-ecofriends.vercel.app/animals/Bagh
 python -m src.cli batch --fetch-site --species cat --copies 2 --out-pdf "output\pdfs\live_cats_a4.pdf"
 ```
 
-### Rebuild Standalone Windows `.exe`
+### Rebuild Hardened Windows Portable Build
 ```powershell
 pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name "EcoFriends-QR-Studio-Windows" --icon "assets\ecofriends_app.ico" --add-data "assets;assets" --add-data "data;data" --hidden-import "PIL._tkinter_finder" app_entry.py
+python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx --name "EcoFriends-QR-Studio" --icon "assets\ecofriends_app.ico" --version-file "build_scripts\windows_version_info.txt" --add-data "assets;assets" --add-data "data;data" --hidden-import "PIL._tkinter_finder" app_entry.py
 ```
 
 ---
@@ -68,7 +77,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "EcoFriend
 See [android-app/README.md](android-app/README.md) for mobile features and Gradle build instructions:
 ```powershell
 cd android-app
-.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat testDebugUnitTest assembleRelease
 ```
 
 ---

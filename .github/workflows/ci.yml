@@ -1,0 +1,80 @@
+name: EcoFriends QR Studio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt opencv-python pymupdf pyinstaller
+
+      - name: Run QR, PDF & GUI verification suites
+        run: |
+          python tests/verify_qr.py
+          python tests/verify_gui.py
+
+      - name: Build Windows portable --onedir package
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx `
+            --name "EcoFriends-QR-Studio" `
+            --icon "assets\ecofriends_app.ico" `
+            --version-file "build_scripts\windows_version_info.txt" `
+            --add-data "assets;assets" `
+            --add-data "data;data" `
+            --hidden-import "PIL._tkinter_finder" `
+            --exclude-module torch --exclude-module torchvision --exclude-module tensorflow `
+            --exclude-module scipy --exclude-module matplotlib --exclude-module pandas `
+            --exclude-module cv2 --exclude-module pymupdf --exclude-module fitz `
+            --exclude-module IPython --exclude-module jupyter --exclude-module sklearn `
+            app_entry.py
+          Compress-Archive -Path "dist\EcoFriends-QR-Studio" -DestinationPath "EcoFriends-QR-Studio-Windows-portable.zip" -Force
+          Get-FileHash "EcoFriends-QR-Studio-Windows-portable.zip" -Algorithm SHA256 | Format-List
+
+      - name: Upload Windows CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EcoFriends-QR-Studio-Windows-portable
+          path: EcoFriends-QR-Studio-Windows-portable.zip
+
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android unit tests & assemble APK
+        working-directory: android-app
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Upload Android CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EcoFriends-QR-Studio-Android-debug
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk

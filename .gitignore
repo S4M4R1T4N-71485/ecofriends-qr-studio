@@ -8,12 +8,16 @@ build/
 dist/
 *.spec
 
-# Local backups, generated exports & release binaries (upload binaries to GitHub Releases)
+# Local backups, generated exports, signing secrets & release binaries
 backups/
 releases/
 output/
 *.exe
 *.apk
+*.zip
+*.jks
+*.keystore
+keystore.properties
 
 # Android Gradle & local SDK configuration
 android-app/.gradle/

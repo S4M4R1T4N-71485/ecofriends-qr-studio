@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+}
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+  if (keystorePropsFile.exists()) {
+    keystorePropsFile.inputStream().use { load(it) }
+  }
 }
 
 android {
@@ -11,14 +20,34 @@ android {
     applicationId = "org.bracu.ecofriends.qr"
     minSdk = 26
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = 2
+    versionName = "1.0.1"
+  }
+
+  signingConfigs {
+    create("release") {
+      val storePath = keystoreProps.getProperty("storeFile") ?: System.getenv("ECOFRIENDS_KEYSTORE_PATH")
+      val storePw = keystoreProps.getProperty("storePassword") ?: System.getenv("ECOFRIENDS_KEYSTORE_PASSWORD")
+      val alias = keystoreProps.getProperty("keyAlias") ?: System.getenv("ECOFRIENDS_KEY_ALIAS")
+      val keyPw = keystoreProps.getProperty("keyPassword") ?: System.getenv("ECOFRIENDS_KEY_PASSWORD")
+      if (!storePath.isNullOrBlank() && !storePw.isNullOrBlank() && !alias.isNullOrBlank() && !keyPw.isNullOrBlank()) {
+        storeFile = file(storePath)
+        storePassword = storePw
+        keyAlias = alias
+        keyPassword = keyPw
+      }
+    }
   }
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      val relSig = signingConfigs.getByName("release")
+      if (relSig.storeFile != null) {
+        signingConfig = relSig
+      }
     }
   }
   compileOptions {
